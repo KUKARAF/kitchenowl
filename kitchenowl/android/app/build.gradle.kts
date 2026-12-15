@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.tombursch.kitchenowl"
+        applicationId = "page.osmosis.kitchenowl" // installs next to the official app
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

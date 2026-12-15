@@ -4,6 +4,7 @@ import 'package:kitchenowl/models/category.dart';
 import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/models/shoppinglist.dart';
 import 'package:kitchenowl/widgets/sliver_expansion_tile.dart';
+import 'package:kitchenowl/widgets/urgent.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 class SliverCategoryItemGridList<T extends Item> extends StatefulWidget {
@@ -95,8 +96,9 @@ class _SliverCategoryItemGridListState<T extends Item>
     return SliverExpansionTile(
       title: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
-          widget.name,
+        child: UrgentCategoryTitle(
+          name: widget.name,
+          items: widget.items,
           style: titleTextStyle,
         ),
       ),

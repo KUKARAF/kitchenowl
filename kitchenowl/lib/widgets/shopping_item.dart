@@ -4,6 +4,7 @@ import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/styles/dynamic.dart';
 import 'package:kitchenowl/widgets/selectable_button_card.dart';
 import 'package:kitchenowl/widgets/selectable_button_list_tile.dart';
+import 'package:kitchenowl/widgets/urgent.dart';
 
 class ShoppingItemWidget<T extends Item> extends StatelessWidget {
   final T item;
@@ -31,7 +32,10 @@ class ShoppingItemWidget<T extends Item> extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UrgentItemTheme(item: item, child: _build(context));
+
+  Widget _build(BuildContext context) {
     return gridStyle
         ? SelectableButtonCard(
             title: item.name,

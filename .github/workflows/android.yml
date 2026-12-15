@@ -1,0 +1,81 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: kitchenowl
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # publishes the release
+    env:
+      SIGNED: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: "21"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - run: flutter config --no-analytics
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+      - name: Set up signing
+        if: env.SIGNED == 'true'
+        working-directory: kitchenowl/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > app/upload-keystore.jks
+          {
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=kitchenowl"
+            echo "storeFile=upload-keystore.jks"
+          } > key.properties
+
+      - name: Build APK
+        if: env.SIGNED == 'true'
+        run: |
+          VERSION=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
+          echo "TAG=urgent-$VERSION-${{ github.run_number }}" >> "$GITHUB_ENV"
+          # Increases with every run, so Android accepts each build as an update
+          flutter build apk --release --build-number=$((1000 + ${{ github.run_number }}))
+          mv build/app/outputs/flutter-apk/app-release.apk "build/kitchenowl-urgent-$VERSION-${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        if: env.SIGNED == 'true'
+        with:
+          name: kitchenowl-apk
+          path: kitchenowl/build/kitchenowl-urgent-*.apk
+
+      - name: Publish release
+        if: env.SIGNED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" build/kitchenowl-urgent-*.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" \
+            --notes "Built from $GITHUB_SHA"

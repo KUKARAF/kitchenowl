@@ -10,7 +10,9 @@ import 'package:kitchenowl/models/item.dart';
 import 'package:kitchenowl/models/shoppinglist.dart';
 import 'package:kitchenowl/models/update_value.dart';
 import 'package:kitchenowl/pages/item_page.dart';
+import 'package:kitchenowl/services/urgent_service.dart';
 import 'package:kitchenowl/widgets/shopping_item.dart';
+import 'package:kitchenowl/widgets/urgent.dart';
 
 /// A Sliver Grid or List depending on the shopping list style
 class SliverItemGridList<T extends Item> extends StatelessWidget {
@@ -111,6 +113,24 @@ class SliverItemGridList<T extends Item> extends StatelessWidget {
                 _openItemPage(context, item);
               },
             ),
+            if (item is ShoppinglistItem && item.id != null)
+              ListTile(
+                leading: Icon(
+                  Icons.priority_high_rounded,
+                  color: urgentColor(ctx),
+                ),
+                title: Text(UrgentService.getInstance().isUrgent(item)
+                    ? 'Not urgent anymore'
+                    : 'Mark as urgent'),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  toggleUrgent(
+                    context,
+                    context.read<HouseholdCubit>().state.household,
+                    item,
+                  );
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.open_in_new_rounded),
               title: Text(AppLocalizations.of(ctx)!.openUrl),

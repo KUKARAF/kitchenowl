@@ -15,6 +15,7 @@ import 'package:kitchenowl/services/storage/storage.dart';
 import 'package:kitchenowl/services/transactions/category.dart';
 import 'package:kitchenowl/services/transactions/shoppinglist.dart';
 import 'package:kitchenowl/services/transaction_handler.dart';
+import 'package:kitchenowl/services/urgent_service.dart';
 
 class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
   final Household household;
@@ -203,6 +204,8 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
       item: item,
     ))) {
       await refresh();
+    } else if (UrgentService.getInstance().isUrgent(item)) {
+      UrgentService.getInstance().refresh(household);
     }
   }
 
@@ -304,6 +307,8 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
       items: selectedItems,
     ))) {
       await refresh();
+    } else if (selectedItems.any(UrgentService.getInstance().isUrgent)) {
+      UrgentService.getInstance().refresh(household);
     }
   }
 
@@ -439,6 +444,9 @@ class ShoppinglistCubit extends Cubit<ShoppinglistCubitState> {
     }
 
     final shoppingLists = await fetchShoppingLists();
+    if (query == null || query.isEmpty) {
+      UrgentService.getInstance().refresh(household);
+    }
 
     int? selectedShoppinglistId = state.selectedShoppinglistId;
     if (selectedShoppinglistId != null &&

@@ -25,6 +25,7 @@ import 'package:kitchenowl/services/location_service.dart';
 import 'package:kitchenowl/styles/colors.dart';
 import 'package:kitchenowl/widgets/settings/color_button.dart';
 import 'package:kitchenowl/widgets/sliver_expansion_tile.dart';
+import 'package:kitchenowl/widgets/urgent.dart';
 import 'package:kitchenowl/widgets/user_list_tile.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
@@ -313,6 +314,12 @@ class _SettingsPageState extends State<SettingsPage> {
                       },
                     ),
                   ),
+                ),
+                ListTile(
+                  title: const Text('Urgent products'),
+                  subtitle: const Text('Set the notification server token'),
+                  leading: const Icon(Icons.priority_high_rounded),
+                  onTap: () => askForUrgentToken(context),
                 ),
                 if (LocationService.isLocationSupported)
                   ListTile(
