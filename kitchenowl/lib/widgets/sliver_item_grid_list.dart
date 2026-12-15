@@ -13,6 +13,7 @@ import 'package:kitchenowl/pages/item_page.dart';
 import 'package:kitchenowl/services/urgent_service.dart';
 import 'package:kitchenowl/widgets/shopping_item.dart';
 import 'package:kitchenowl/widgets/urgent.dart';
+import 'package:kitchenowl/widgets/sliver_grid_delegate_centered.dart';
 
 /// A Sliver Grid or List depending on the shopping list style
 class SliverItemGridList<T extends Item> extends StatelessWidget {
@@ -78,7 +79,8 @@ class SliverItemGridList<T extends Item> extends StatelessWidget {
       sliver: !shoppingListStyle.isList
           ? SliverLayoutBuilder(
               builder: (context, constraints) => SliverGrid(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: SliverGridDelegateCenteredLastRow(
+                  childCount: delegate.childCount!,
                   crossAxisCount: DynamicStyling.itemCrossAxisCount(
                     constraints.crossAxisExtent,
                     shoppingListStyle.gridSize,
